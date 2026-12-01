@@ -181,4 +181,7 @@ class SorrisiSource(ScheduleSource):
             _fetch_page(self._session, URL_NOW),
             _fetch_page(self._session, URL_PRIME),
         )
-        return _parse_programs(html_now), _parse_programs(html_prime)
+        # BeautifulSoup is slow enough to stall the event loop: parse in a thread.
+        return await asyncio.to_thread(
+            lambda: (_parse_programs(html_now), _parse_programs(html_prime))
+        )

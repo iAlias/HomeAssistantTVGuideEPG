@@ -78,6 +78,10 @@ class NamedXmltvSource(ScheduleSource):
 
     async def get_schedules(self):
         raw = await self._fetch()
+        # Decompressing, parsing and loading the tz database all block: keep them off the loop.
+        return await asyncio.to_thread(self._build_schedules, raw)
+
+    def _build_schedules(self, raw: bytes):
         if raw.startswith(b"\x1f\x8b"):
             raw = gzip.decompress(raw)
         root = ElementTree.fromstring(raw)
@@ -106,7 +110,7 @@ class NamedXmltvSource(ScheduleSource):
         if not ordered_ids:
             raise ValueError(f"Nessun canale italiano riconosciuto nel feed XMLTV: {self._url}")
 
-        programmes = _parse_xmltv(raw, ordered_ids)
+        programmes = _parse_xmltv(root, ordered_ids)
         now = datetime.now(timezone.utc)
         current = _programme_on_air(programmes, now, ordered_ids, channel_names)
         upcoming = _programme_upcoming(programmes, now, ordered_ids, channel_names)

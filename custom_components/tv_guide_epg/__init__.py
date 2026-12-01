@@ -1,7 +1,6 @@
 """TV Guide EPG integration setup."""
 from __future__ import annotations
 
-import json
 import logging
 from pathlib import Path
 
@@ -10,6 +9,7 @@ from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.loader import async_get_integration
 from homeassistant.setup import async_when_setup
 
 from .const import CONF_COUNTRY, CONF_PRIME_TIME_HOUR, CONF_REFRESH_MINUTES, DEFAULT_PRIME_TIME_HOUR, DOMAIN
@@ -25,14 +25,6 @@ CARD_JS_URL = f"{CARD_URL_PATH}/{CARD_FILENAME}"
 CARD_DIR = Path(__file__).parent / "frontend"
 _CARD_REGISTERED = f"{DOMAIN}_card_registered"
 LOVELACE_DOMAIN = "lovelace"
-
-
-def _card_version() -> str:
-    try:
-        manifest = json.loads((Path(__file__).parent / "manifest.json").read_text("utf-8"))
-        return str(manifest.get("version", "0"))
-    except (OSError, ValueError):
-        return "0"
 
 
 async def _async_register_card(hass: HomeAssistant) -> None:
@@ -54,7 +46,8 @@ async def _async_add_lovelace_resource(hass: HomeAssistant, component: str) -> N
         _LOGGER.warning("Lovelace is in YAML mode: add %s to your resources as a module", CARD_JS_URL)
         return
     await resources.async_get_info()
-    wanted = f"{CARD_JS_URL}?v={_card_version()}"
+    version = (await async_get_integration(hass, DOMAIN)).version
+    wanted = f"{CARD_JS_URL}?v={version}"
     for item in resources.async_items():
         if not str(item.get("url", "")).startswith(CARD_JS_URL):
             continue

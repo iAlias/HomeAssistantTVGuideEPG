@@ -76,7 +76,7 @@ class TvGuideEpgCard extends HTMLElement {
   }
 
   _timeMinutes(value) {
-    if (!/^\\d{2}:\\d{2}$/.test(value || "")) return null;
+    if (!/^\d{2}:\d{2}$/.test(value || "")) return null;
     const [h, m] = value.split(":").map(Number);
     return h * 60 + m;
   }

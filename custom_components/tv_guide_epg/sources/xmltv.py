@@ -90,7 +90,7 @@ def _parse_xmltv(xml_bytes: bytes, wanted_channels: List[str]) -> Dict[str, List
     ever displayed.
     """
     wanted = set(wanted_channels)
-    root = ElementTree.fromstring(xml_bytes)
+    root = xml_bytes if isinstance(xml_bytes, ElementTree.Element) else ElementTree.fromstring(xml_bytes)
     result: Dict[str, List[Programme]] = {channel: [] for channel in wanted_channels}
 
     for programme_el in root.findall("programme"):
@@ -265,7 +265,10 @@ class XmltvSource(ScheduleSource):
         raw = await self._fetch()
         if not raw:
             return {}, {}
+        # Decompressing, parsing and loading the tz database all block: keep them off the loop.
+        return await asyncio.to_thread(self._build_schedules, raw)
 
+    def _build_schedules(self, raw: bytes) -> Tuple[Schedule, Schedule]:
         try:
             xml_bytes = gzip.decompress(raw)
         except (OSError, EOFError):

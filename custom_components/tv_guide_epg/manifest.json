@@ -8,5 +8,5 @@
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/iAlias/HomeAssistantTVGuideEPG/issues",
   "requirements": ["beautifulsoup4>=4.12.3"],
-  "version": "2.3.2"
+  "version": "2.3.3"
 }

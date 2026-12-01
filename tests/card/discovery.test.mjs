@@ -164,3 +164,9 @@ test("registers itself in the dashboard card picker, and survives a double load"
 test("collects nothing when no matching entity exists", () => {
   assert.deepEqual(collect({"light.cucina": {state: "on", attributes: {}}}), []);
 });
+
+test("reads HH:MM times, so the progress bar has something to draw", () => {
+  const card = new TvGuideEpgCard();
+  assert.equal(card._timeMinutes("21:30"), 1290);
+  assert.equal(card._timeMinutes("boh"), null);
+});
